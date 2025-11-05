@@ -1,0 +1,2390 @@
+{
+  "name": "prostd",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3280,
+        192
+      ],
+      "id": "d3935bcf-8113-4151-8221-580b2bd4550e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ask-bot",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -3280,
+        -288
+      ],
+      "id": "71238d48-8d72-459f-b9f4-c8b8f6f1b040",
+      "name": "Receive Question",
+      "webhookId": "f7f9d7e8-97ed-408a-8154-8121b65fa883"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.body || $json.reply || $json.message || $json.text || $json.answer || \"لم تصل إجابة من الخادم.\" }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1360,
+        -288
+      ],
+      "id": "e5b98d06-f67e-4807-a8fa-f0a93c17848f",
+      "name": "Respond to Webhook",
+      "notesInFlow": false,
+      "retryOnFail": false,
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=أجب دائمًا باللغة العربية الفصحى فقط.\nالسؤال: {{$json.question}}\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1936,
+        -144
+      ],
+      "id": "bae838c2-5e63-4fe7-a082-400cc8600a0e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY",
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1839396418,
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit#gid=1839396418"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRangeA1",
+              "range": "A1:J100"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2608,
+        -448
+      ],
+      "id": "54d12288-5a0d-4bb2-877a-5568f3e7d081",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gP5nIu3TApzVif1S",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY",
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1839396418,
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit#gid=1839396418"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "course_id": "={{$json[\"course_id\"]}}",
+            "ai_summary": "{{$json[\"ai_summary\"]}}",
+            "updated_at": "{{$json[\"updated_at\"]}}",
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "course_id"
+          ],
+          "schema": [
+            {
+              "id": "course_id",
+              "displayName": "course_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "course_name",
+              "displayName": "course_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "instructor",
+              "displayName": "instructor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "credits",
+              "displayName": "credits",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "prerequisites",
+              "displayName": "prerequisites",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "semester",
+              "displayName": "semester",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ai_summary",
+              "displayName": "ai_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1584,
+        -448
+      ],
+      "id": "ac67d1fb-bf5c-4e69-9265-5d9bfb515a14",
+      "name": "Update row in sheet1",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jT0GoxBespaK9TNA",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY",
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1839396418,
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit#gid=1839396418"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ai_response": "{{$json[\"ai_summary\"]}}",
+            "row_number": 2
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "course_id",
+              "displayName": "course_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "course_name",
+              "displayName": "course_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "instructor",
+              "displayName": "instructor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "credits",
+              "displayName": "credits",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prerequisites",
+              "displayName": "prerequisites",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "semester",
+              "displayName": "semester",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "llm_prompt",
+              "displayName": "llm_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_response",
+              "displayName": "ai_response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3280,
+        640
+      ],
+      "id": "8261c489-2b97-47a3-a45e-ced8edda3715",
+      "name": "Update row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gP5nIu3TApzVif1S",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  return {\n    json: {\n      // 🔹 course_id هو الأساس اللي رح نستخدمه بالمطابقة في Google Sheet\n      course_id: item.json.course_id || \"unknown_id\",\n      \n      // 🔹 إذا ما في AI Summary، نرجع النص الافتراضي\n      ai_summary: item.json.ai_summary || \"No summary generated\",\n      \n      // 🔹 تاريخ التحديث بصيغة ISO\n      updated_at: new Date().toISOString()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1872,
+        -448
+      ],
+      "id": "6b2c0e14-8503-42ee-954c-e2a3fb2c8093",
+      "name": "Prepare AI Response"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1872,
+        80
+      ],
+      "id": "156baad4-851f-4ffc-957e-20ba5af16119",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UOFnU1t0wTXEv2CC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "baae5c43-fce9-4982-83b3-e8e5a265c056",
+              "name": "body",
+              "value": "={{$json.output || $json.answer || $json.text || \"No response from AI\"}}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1584,
+        -144
+      ],
+      "id": "18269682-209e-4bea-9b30-35e3f314f225",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// عقدة Code اختيارية قبل AI Agent لفحص القيم\nreturn [{ json: { question: $json.question, section: $json.section } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2160,
+        -144
+      ],
+      "id": "f26ad6cf-51d1-4106-8cc8-09e0993d85b2",
+      "name": "Code in JavaScript8"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Login",
+        "responseMode": "responseNode",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -3280,
+        -736
+      ],
+      "id": "14e3ca2e-0b3d-4084-88cf-7ee2ed47d522",
+      "name": "Webhook - Login",
+      "webhookId": "fe7bf197-4f15-48d5-aba4-4f3f1413599b"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2384,
+        -736
+      ],
+      "id": "b885ddf4-a99a-4464-ac3b-556fe67788bb",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms",
+          "mode": "list",
+          "cachedResultName": "Data pace",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2832,
+        -672
+      ],
+      "id": "88516637-702b-4cbf-8365-b40cf6974de5",
+      "name": "DataBase",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gP5nIu3TApzVif1S",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms",
+          "mode": "list",
+          "cachedResultName": "Data pace",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "full_name ": "=$json[\"full_name\"]",
+            "email": "$json[\"email\"]",
+            "password": "$json[\"password\"]",
+            "student_id": "$json[\"student_id\"]",
+            "total_hours": "$json[\"total_hours\"]",
+            "completed_hours": "$json[\"completed_hours\"]",
+            "gpa": "$json[\"gpa\"]",
+            "preference": "$json[\"preference\"]",
+            "session": "$json[\"session\"]",
+            "created_at": "$json[\"created_at\"]"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "full_name ",
+              "displayName": "full_name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "password",
+              "displayName": "password",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "student_id",
+              "displayName": "student_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_hours",
+              "displayName": "total_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "completed_hours",
+              "displayName": "completed_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gpa",
+              "displayName": "gpa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preference",
+              "displayName": "preference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "session",
+              "displayName": "session",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3056,
+        1536
+      ],
+      "id": "d47a937c-524f-4b82-872c-b93b5b9d9f20",
+      "name": "DataBase1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gP5nIu3TApzVif1S",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseKey": "={{ $json.ok ? 200 : 400 }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2832,
+        1536
+      ],
+      "id": "0e253118-0eb3-4f37-8dfc-bdf4cd8fa857",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms",
+          "mode": "list",
+          "cachedResultName": "Data pace",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3280,
+        864
+      ],
+      "id": "b2861bf7-a987-4d42-afa0-47e643523056",
+      "name": "Read DB",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gP5nIu3TApzVif1S",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ✅ Read body from all possible places & normalize keys\nconst inItem = $input.first()?.json || {};\n// اجمع كل المصادر المحتملة من الويبهوك (JSON, body, query)\nlet raw = { ...inItem, ...(inItem.body || {}), ...(inItem.query || {}) };\n\n// لو البودي نص (مثلاً form-urlencoded) حاول نفكّه\nif (typeof raw === 'string') {\n  try { raw = JSON.parse(raw); } catch {}\n}\nif (typeof raw.body === 'string') {\n  try { Object.assign(raw, JSON.parse(raw.body)); } catch {}\n}\n\n// دعم أسماء مفاتيح مختلفة\nconst full_name = String(raw.full_name ?? raw.fullName ?? raw['full name'] ?? '').trim();\nconst email     = String(raw.email ?? raw.Email ?? '').toLowerCase().trim();\nconst password  = String(raw.password ?? raw.pass ?? raw.Password ?? '').trim();\nconst student_id= String(raw.student_id ?? raw.studentId ?? raw['student id'] ?? '').trim();\n\n// تحقق المطلوب\nconst miss = [];\nif (!full_name)  miss.push('full_name');\nif (!email)      miss.push('email');\nif (!password)   miss.push('password');\nif (!student_id) miss.push('student_id');\nif (miss.length) {\n  return [{ json: { ok:false, message:`❌ يرجى تعبئة: ${miss.join(', ')}` } }];\n}\n\n// حضّر السجل للشيت\nreturn [{\n  json: {\n    full_name,\n    email,\n    password,\n    student_id,\n    total_hours: Number(raw.total_hours ?? 132),\n    completed_hours: Number(raw.completed_hours ?? 0),\n    gpa: Number(raw.gpa ?? 0),\n    preference: String(raw.preference ?? 'غير محدد'),\n    session: String(raw.session ?? 'صباحي'),\n    created_at: String(raw.created_at || new Date().toISOString()),\n    ok: true,\n    message: '✅ تم التسجيل بنجاح'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3280,
+        1536
+      ],
+      "id": "a4d199ea-871f-4058-b3f0-429ad9dc3563",
+      "name": "newUser"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Register",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -3280,
+        1088
+      ],
+      "id": "f3f5b9ea-4a7a-4707-80b0-d5efbe6bd4c8",
+      "name": "Register",
+      "webhookId": "85e7cfa7-672f-4b22-9c63-e6a8a5e5ca73"
+    },
+    {
+      "parameters": {
+        "jsCode": "// نحفظ رقم الصف لكل عنصر\nreturn items.map((it, i) => ({\n  json: {\n    ...it.json,\n    row_number: it.json.rowNumber ?? (i + 2) // +2 لو الصف 1 عناوين\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2384,
+        -448
+      ],
+      "id": "79768736-1d10-4266-b41d-a34cd703c483",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.7,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"أنت مساعد أكاديمي ذكي. عندك بيانات مادة جامعية. حلّل المادة التالية وقدّم ملخصًا ذكيًا بالعربية يشمل:\\n- فكرة المادة الأساسية\\n- المهارات التي يتعلمها الطالب\\n- مستوى الصعوبة ولماذا\\n- لمن تناسب المادة (المستوى والخلفية)\\n- كيف ترتبط بتخصص الطالب أو سوق العمل\\n\\n---\\n📘 اسم المادة: Intro to Programming\\n🆔 رقم المادة: C101\\n👩‍🏫 المدرّس: Dr. Nasser\\n⏱ عدد الساعات: 3\\n🎓 المستوى: Beginner\\n🧭 القسم: Computer Science\\n📖 الوصف: مقدمة في البرمجة بلغة بايثون، تعلم المفاهيم الأساسية\\n🔗 المتطلبات السابقة: None\\n📅 الفصل: Fall 2025\\n---\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2160,
+        -448
+      ],
+      "id": "8b5f5dfe-af9c-41d0-9f33-ea499ebf73e7",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// تأكد من وجود بيانات من الذكاء الاصطناعي\nif (!Array.isArray(items) || items.length === 0) {\n  return [{ json: { error: \"❌ لم يتم استقبال أي رد من الذكاء الاصطناعي\" } }];\n}\n\nreturn items.map((item, index) => {\n  const aiResponse = item.json;\n  const message = aiResponse?.choices?.[0]?.message?.content || \"⚠️ لم يتم استقبال رد من الذكاء الصناعي\";\n\n  return {\n    json: {\n      ai_summary: message,\n      row_number: index + 2, // صف البداية في Google Sheet (حسب ترتيبك)\n      updated_at: new Date().toISOString()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3280,
+        416
+      ],
+      "id": "e2ee5290-c3b6-4b58-b71b-2924f0743375",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce13a629-c26a-40e7-ab26-c8ae08449e79",
+              "name": "firstName",
+              "value": "={{$json[\"body\"][\"firstName\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "cf8f7240-9b30-4828-9bc3-489601ba451f",
+              "name": "lastName",
+              "value": "={{$json[\"body\"][\"lastName\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "bbcbd1a0-6c2d-4270-80a2-fa1c12111e4f",
+              "name": "email",
+              "value": "={{$json[\"body\"][\"email\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "a397944b-30f6-4b08-85c8-648db607d5b4",
+              "name": "password",
+              "value": "={{$json[\"body\"][\"password\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "3b201933-c966-405a-b6f5-6e28717e2d31",
+              "name": "role",
+              "value": "={{$json[\"body\"][\"role\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "5d0d663d-9f08-4beb-b4bd-24cb2f87bc1c",
+              "name": "birthdate",
+              "value": "={{$json.body.birthdate}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3056,
+        1088
+      ],
+      "id": "5f2c9c30-91a0-46bc-b33d-0da1bd78d349",
+      "name": "Set - Extract Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $json;\n\nconst email = String(d.email || '').trim().toLowerCase();\nconst first = String(d.firstName || '').trim();\nconst last  = String(d.lastName  || '').trim();\nconst role  = String(d.role      || '').trim();\nconst birth = String(d.birthdate || '').trim();\nconst pass  = String(d.password  || '');\n\n// 1) تحقق الحقول\nif (!email || !first || !last || !role || !birth || pass.length < 6) {\n  return [{ json: { ok: false, message: '⚠️ حقول ناقصة أو كلمة المرور قصيرة.' } }];\n}\n\n// 2) منع تكرار الإيميل (لو فعلت Read DB قبلها)\nlet exists = false;\ntry {\n  const users = $items('Read DB', 0, 0).map(i => i.json); // غيّر الاسم لو عقدتك اسمها مختلف\n  exists = users.some(u => String(u.email||'').toLowerCase().trim() === email);\n} catch (e) { /* مافي Read DB؟ ولا مشكلة */ }\n\nif (exists) {\n  return [{ json: { ok: false, message: 'هذا البريد مستخدم مسبقًا.' } }];\n}\n\n// 3) حضِّر صف الإدراج\nconst row = {\n  firstName: first,\n  lastName:  last,\n  email,\n  role,\n  birthdate: birth,\n  // للإنتاج: لا تحفظ كلمة المرور نصّية؛ استخدم تجزئة\n  password: pass,\n  createdAt: new Date().toISOString(),\n};\n\nreturn [{\n  json: {\n    ok: true,\n    row,\n    response: { ok: true, message: 'تم إنشاء الحساب بنجاح.' }\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2832,
+        1088
+      ],
+      "id": "ee05a257-15b6-42a0-a8b3-a57e8da8d805",
+      "name": "Function - Validate Input"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY",
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1839396418,
+          "mode": "list",
+          "cachedResultName": "courses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/199c8glMETInLw0hL1YmR3i3hnOUPfODtko7fxAqcrCY/edit#gid=1839396418"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "course_id",
+              "displayName": "course_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "course_name",
+              "displayName": "course_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "instructor",
+              "displayName": "instructor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "credits",
+              "displayName": "credits",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prerequisites",
+              "displayName": "prerequisites",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "semester",
+              "displayName": "semester",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ai_summary",
+              "displayName": "ai_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3280,
+        1312
+      ],
+      "id": "fbc0e978-82ca-427c-8a2a-d5d6b6786492",
+      "name": "Update row in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gP5nIu3TApzVif1S",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms",
+          "mode": "list",
+          "cachedResultName": "Data pace",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14w45Swv0rvYsFecrErqgvfbYdU40AWyy73egdGegRms/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "email": "{{$json.row.email}}",
+            "password": "{{$json.row.password}}",
+            "created_at": "$json[\"created_at\"]",
+            "firstName": "{{$json.row.firstName}}",
+            "lastName": "{{$json.row.lastName}}",
+            "birthdate": "{{$json.row.birthdate}}",
+            "message": "{{$json.response.message}}",
+            "ok": "{{$json.ok}}",
+            "role": "{{$json.row.role}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "password",
+              "displayName": "password",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "birthdate",
+              "displayName": "birthdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ok",
+              "displayName": "ok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2384,
+        1088
+      ],
+      "id": "be309e09-cd93-4db0-84b7-16955edc5629",
+      "name": "DataBase2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gP5nIu3TApzVif1S",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true, \"message\": \"تم إنشاء الحساب بنجاح.\" }\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2160,
+        1088
+      ],
+      "id": "e8db31f2-d297-4b93-99e1-83a420a7f379",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "924cf37f-fcb2-4b9f-a633-d2afc9976fdd",
+              "name": "=firstName",
+              "value": "={{$json.row.firstName}}",
+              "type": "string"
+            },
+            {
+              "id": "67c3186e-8e4c-47b3-b86a-fd7a5972d4c2",
+              "name": "lastName",
+              "value": "={{$json.row.lastName}}",
+              "type": "string"
+            },
+            {
+              "id": "4f4eba9a-fda1-4107-9e5a-21a29430205e",
+              "name": "email",
+              "value": "={{$json.row.email}}",
+              "type": "string"
+            },
+            {
+              "id": "5314c3ac-fffb-46d7-acbd-4d802c0d5bd2",
+              "name": "password",
+              "value": "={{$json.row.password}}",
+              "type": "string"
+            },
+            {
+              "id": "2ec2c456-b9c8-429b-84b7-7d0a5d2481e6",
+              "name": "role",
+              "value": "={{$json.row.role}}",
+              "type": "string"
+            },
+            {
+              "id": "f9096055-c64d-406b-b526-67581fe02147",
+              "name": "birthdate",
+              "value": "={{$json.row.birthdate}}",
+              "type": "string"
+            },
+            {
+              "id": "ad75c5f0-1afe-4a14-b9a6-c5a257002566",
+              "name": "created_at",
+              "value": "={{$json.row.createdAt}}",
+              "type": "string"
+            },
+            {
+              "id": "0ac7aa36-87da-45ba-bb41-0d4f29360c36",
+              "name": "message",
+              "value": "={{$json.response.message}}",
+              "type": "string"
+            },
+            {
+              "id": "f02dcef5-dbb4-46d3-8058-ae21b4273669",
+              "name": "ok",
+              "value": "={{$json.ok}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2608,
+        1088
+      ],
+      "id": "2e47f48c-33bb-4133-ad58-3c05208d3581",
+      "name": "Set - Flatten Row"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nconst email = String(b.email || '').toLowerCase().trim();\nconst password = String(b.password || '').trim();\n\nif (!email || !password) {\n  return [{ json: { ok: false, message: '❌ يرجى إدخال البريد الإلكتروني وكلمة المرور' } }];\n}\n\nreturn [{ json: { email, password } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3056,
+        -736
+      ],
+      "id": "94ac23a0-2228-462f-92c8-9c0690619e04",
+      "name": "Extract Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) صفوف الشيت من المدخل الحالي (Google Sheets node قبلها)\nconst rows = $input.all().map(it => it.json);\n\n// 2) جمع الإيميل/الباس من أكثر من مسار (بدون الاعتماد على أسماء النودات)\nlet email = '';\nlet password = '';\n\n// (أ) لو في مدخل 1 (Extract Input متوصل لاحقًا)\ntry {\n  const s = $items(1, 0, 0)?.json;\n  if (s) {\n    email = String(s.email || '').toLowerCase().trim();\n    password = String(s.password || '').trim();\n  }\n} catch (_) {}\n\n// (ب) لو لسه فاضي: جرّب باسم عقدة Extract Input (إن وُجدت)\nif (!email || !password) {\n  try {\n    const ex = $items('Extract Input', 0, 0)?.json;\n    if (ex) {\n      email = String(ex.email || '').toLowerCase().trim();\n      password = String(ex.password || '').trim();\n    }\n  } catch (_) {}\n}\n\n// (ج) محاولة أخيرة: من نفس العنصر الحالي\nif (!email || !password) {\n  email = String($json.email || '').toLowerCase().trim();\n  password = String($json.password || '').trim();\n}\n\n// حراسة الإدخال\nif (!email || !password) {\n  return [{ json: { ok: false, code: 'INVALID_INPUT', message: '❌ مفقود البريد أو كلمة المرور.' } }];\n}\n\n// تأكد الشيت رجّع بيانات\nif (!Array.isArray(rows) || rows.length === 0) {\n  return [{ json: { ok: false, code: 'NO_DB', message: '❌ قاعدة البيانات فارغة.' } }];\n}\n\n// 3) ابحث عن المستخدم (ندعم تباين أسماء الأعمدة)\nconst user = rows.find(r => {\n  const e = String((r.email ?? r.Email ?? r['Email Address'] ?? '')).toLowerCase().trim();\n  return e === email;\n});\n\n// 4) قرار نهائي\nif (!user) {\n  return [{ json: { ok: false, code: 'INVALID_CREDENTIALS', message: '❌ البريد أو كلمة المرور غير صحيحة.' } }];\n}\n\nconst passField = String((user.password ?? user.Password ?? user['pass'] ?? '')).trim();\n\n// مقارنة نصية مباشرة (لو بتستخدم hash بدّل هذا الجزء بالمقارنة مع الهاش)\nif (passField !== password) {\n  return [{ json: { ok: false, code: 'INVALID_CREDENTIALS', message: '❌ البريد أو كلمة المرور غير صحيحة.' } }];\n}\n\n// 5) نجاح\nconst first = String(user.firstName ?? user.FirstName ?? user['first name'] ?? '').trim();\nconst last  = String(user.lastName  ?? user.LastName  ?? user['last name']  ?? '').trim();\nconst full  = (first + ' ' + last).trim();\n\nreturn [{\n  json: {\n    ok: true,\n    message: '✅ تم تسجيل الدخول بنجاح.',\n    user: {\n      name: full || (user.email ?? user.Email),\n      email: (user.email ?? user.Email),\n      role: user.role ?? user.Role ?? 'user'\n    }\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2608,
+        -736
+      ],
+      "id": "e3c2fb7c-c760-4651-9a2e-71e6c36f183c",
+      "name": "Check Login"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ \"تم حفظ ملف الطالب بنجاح\" }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1296,
+        -960
+      ],
+      "id": "e18bd7a8-9e1c-4152-9f6c-0513ca4bc4ea",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = ($json.body && Object.keys($json.body).length) ? $json.body : $json;\n\nfunction num(x, d=0){ const n = Number(x); return Number.isFinite(n) ? n : d; }\nfunction str(x){ return (x ?? '').toString().trim(); }\n\nconst out = {\n  section: 'student',                // نجبر المسار = student\n  action: 'profile.save',\n  fullName:       str(b.fullName),\n  studentNumber:  str(b.studentNumber),\n  major:          str(b.major),\n  gpa:            num(b.gpa, 0),\n  hoursDone:      num(b.hoursDone, 0),\n  hoursLeft:      num(b.hoursLeft, 0),\n  prefTime:       str(b.prefTime),\n  prefType:       str(b.prefType),\n  email:          str(b.user?.email || b.email || ''),\n  updated_at:     new Date().toISOString(),\n};\n\nif (!out.fullName || !out.studentNumber || !out.major) {\n  return [{ json: { ok:false, code:'VALIDATION', message:'أدخل الاسم الكامل، الرقم الجامعي، والتخصص.' }, pairedItem: {item:0} }];\n}\n\nreturn [{ json: out }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3056,
+        -960
+      ],
+      "id": "f332e91c-f01d-4c07-a451-d0aa78ea3ff7",
+      "name": "Code – Normalize Section"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs",
+          "mode": "list",
+          "cachedResultName": " students_graduatess",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 160544871,
+          "mode": "list",
+          "cachedResultName": "students_graduates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs/edit#gid=160544871"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{$json[\"email\"]}}",
+            "plan ": "={{$json[\"plan\"]}}",
+            "updated_at": "={{$now}}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "graduation_year",
+              "displayName": "graduation_year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "degree",
+              "displayName": "degree",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "completed_hours ",
+              "displayName": "completed_hours ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "total_hours ",
+              "displayName": "total_hours ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "gpa ",
+              "displayName": "gpa ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "preference ",
+              "displayName": "preference ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "remaining_hours ",
+              "displayName": "remaining_hours ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "plan ",
+              "displayName": "plan ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "risk ",
+              "displayName": "risk ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cv_link",
+              "displayName": "cv_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "career_suggestion",
+              "displayName": "career_suggestion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3280,
+        -1408
+      ],
+      "id": "7719b692-14d5-448b-9332-900fa34e571c",
+      "name": "Update row in sheet4",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jT0GoxBespaK9TNA",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({\n  json: {\n    model: \"gpt-4o-mini\",\n    temperature: 0.7,\n    messages: [\n      {\n        role: \"system\",\n        content: \"أنت مساعد أكاديمي ومهني ذكي، ساعد المستخدم بناءً على البيانات المقدمة.\"\n      },\n      {\n        role: \"user\",\n        content: item.json.llm_prompt\n      }\n    ],\n    email: item.json.email\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2160,
+        -960
+      ],
+      "id": "9c942fef-e1ad-4bbf-9d3a-73b5ac59f068",
+      "name": "Code - AI Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const r = item.json;\n  const fullName = `${r.first_name || ''} ${r.last_name || ''}`.trim();\n  const completed = Number(r.completed_hours || 0);\n  const total = Number(r.total_hours || 0);\n  const remaining = Math.max(total - completed, 0);\n  const gpa = Number(r.gpa || 0);\n  const pref = (r.preference || '').toLowerCase();\n  const isGraduate = !!(r.cv_link && r.cv_link.trim() !== '');\n\n  let prompt = '';\n\n  if (isGraduate) {\n    prompt = `\nأنت مستشار مهني.\nالخريج ${fullName} حاصل على درجة ${r.degree}.\nرابط السيرة الذاتية: ${r.cv_link}.\nاقترح 3 مجالات مهنية مناسبة بالعربية مع نصيحة قصيرة لكل مجال.\n`.trim();\n  } else {\n    let risk = 'low';\n    if (gpa < 2.0 || remaining > 40) risk = 'high';\n    else if (gpa < 2.5 || remaining > 20) risk = 'medium';\n\n    prompt = `\nأنت مستشار أكاديمي.\nحلل وضع الطالب ${fullName} واقترح خطة دراسية.\n\nالبيانات:\n- الساعات المنجزة: ${completed} من ${total}\n- المعدل التراكمي: ${gpa}\n- المتبقي: ${remaining}\n- التفضيل: ${pref}\n\nالتعليمات:\n1) ملخص حالة الطالب.\n2) خطة فصول مقترحة.\n3) نصائح لتحسين الأداء الأكاديمي.\n`.trim();\n\n    r.risk = risk;\n  }\n\n  return {\n    json: {\n      ...r,\n      llm_prompt: prompt,\n      updated_at: new Date().toISOString()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2608,
+        -960
+      ],
+      "id": "c10f35a4-9d1e-43db-ab25-1c7c68a1e84e",
+      "name": "Code - Prepare AI prompt1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"أنت مساعد أكاديمي ذكي.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"حلّل بيانات هذا الطالب واقترح خطة دراسية.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{$json | json}}\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1936,
+        -960
+      ],
+      "id": "ffc6ad46-1f62-4e21-9b65-d663937f910c",
+      "name": "HTTP Request - AI1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all(); // كل نتائج الـ HTTP\nconst originalItems = $items(\"Code - AI Request1\", 0, 0); // نجيب البيانات الأصلية (فيها الإيميل)\n\nreturn inputItems.map((item, index) => {\n  const aiResponse = item.json;\n  const studentData = originalItems[index].json; // نفس الترتيب لكل طالب\n  const aiText = aiResponse.choices?.[0]?.message?.content || \"لم يتم استقبال رد من الذكاء الصناعي\";\n\n  return {\n    json: {\n      email: studentData.email,\n      plan: aiText,\n      updated_at: new Date().toISOString()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1712,
+        -960
+      ],
+      "id": "f3720334-8d9c-4826-b0e5-4bfddc788429",
+      "name": "Code - Merge Response1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json;\nconst miss = [];\nif (!r.fullName) miss.push('الاسم الكامل');\nif (!r.studentNumber) miss.push('الرقم الجامعي');\nif (!r.major) miss.push('التخصص');\n\nif (miss.length) {\n  return [{ json: { ok: false, message: '❌ يرجى إدخال: ' + miss.join(', ') } }];\n}\nreturn [{ json: r }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2384,
+        -960
+      ],
+      "id": "f855752f-7972-4dcf-8cec-f951ec97a560",
+      "name": "Code – Validate Student Input1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs",
+          "mode": "list",
+          "cachedResultName": " students_graduatess",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 160544871,
+          "mode": "list",
+          "cachedResultName": "students_graduates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs/edit#gid=160544871"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2832,
+        -960
+      ],
+      "id": "b64c8d65-46ed-4fad-9fb8-b1dcee2cbaeb",
+      "name": "student1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WRVGZlYaI4iFxWk3",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 0) خذ الحمولة الصحيحة: Webhook يضع البيانات عادة داخل body\nconst src = ($json.body && Object.keys($json.body).length) ? $json.body : $json;\n\n// دالة تلتقط أول نص حتى لو داخل كائن/مصفوفة\nfunction pickString(v) {\n  if (v == null) return '';\n  if (typeof v === 'string') return v;\n  if (typeof v === 'number') return String(v);\n  if (Array.isArray(v)) {\n    for (const it of v) {\n      const s = pickString(it);\n      if (s) return s;\n    }\n    return '';\n  }\n  if (typeof v === 'object') {\n    const keys = ['question','text','input','message','msg','query','prompt','content','value'];\n    for (const k of keys) {\n      if (k in v) {\n        const s = pickString(v[k]);\n        if (s) return s;\n      }\n    }\n    return '';\n  }\n  return '';\n}\n\n// 1) استخرج السؤال من src\nconst qCandidate = pickString(\n  src.question ?? src.text ?? src.input ?? src.message ?? src.msg ?? src.query ?? src\n);\nconst questionRaw = (qCandidate || '').toString().trim();\nconst question = questionRaw.toLowerCase();\n\n// 2) لو ما في سؤال نصّي → رجّع رسالة واضحة\nif (!question) {\n  return [{ json: { error: 'NO_QUESTION', message: 'الرجاء تقديم سؤالك داخل الحقل \\\"question\\\" كنص، وليس كائنًا.' } }];\n}\n\n// 3) section الواردة (لو موجودة)\nconst incoming = (src.section ?? '').toString().trim().toLowerCase();\nconst allowed = new Set(['chatbot','student','courses','graduate','ai']);\n\n// 4) حدّد المسار\nlet section = 'ai'; // الافتراضي: AI\nif (allowed.has(incoming)) {\n  section = incoming;\n} else {\n  if (\n    question.includes('ساعات') || question.includes('خطة') ||\n    question.includes('تخرج') || question.includes('gpa') ||\n    question.includes('معدل')\n  ) {\n    section = 'student';\n  } else if (\n    question.includes('مادة') || question.includes('كورسات') ||\n    question.includes('course') || question.includes('دورة')\n  ) {\n    section = 'courses';\n  } else if (\n    question.includes('cv') || question.includes('سيرة') ||\n    question.includes('وظيفة') || question.includes('تدريب')\n  ) {\n    section = 'graduate';\n  } else if (\n    question.includes('qa') || question.includes('سؤال') ||\n    question.includes('اختبار') || question.includes('امتحان')\n  ) {\n    section = 'chatbot';\n  }\n}\n\n// 5) أعد صياغة الإخراج لعقدة Switch والـ AI\nreturn [{ json: { question, section } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3056,
+        -288
+      ],
+      "id": "35162e6a-b890-4ff5-a6ba-1b589fd3682d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7282f54d-df4e-4239-9ddb-6ea94f209b59",
+                    "leftValue": "={{ $json.section }}",
+                    "rightValue": "courses",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fd2052e1-ef2f-4398-9063-4a4b6144e2f2",
+                    "leftValue": "={{ $json.section }}",
+                    "rightValue": "ai",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2832,
+        -288
+      ],
+      "id": "82d75882-8535-4111-af56-380ca7e12c15",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "saveProfile",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -3280,
+        -960
+      ],
+      "id": "c7ff16ae-ec34-4f6a-9794-3673a725e3ad",
+      "name": "SaveProfile",
+      "webhookId": "7dcfa3ae-1fd8-4034-93c8-af2cba94af7b"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs",
+          "mode": "list",
+          "cachedResultName": " students_graduatess",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 160544871,
+          "mode": "list",
+          "cachedResultName": "students_graduates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NyczuWVkykbeBCWjg6kEZuoFR2ZC9stTL2HKsG4LqDs/edit#gid=160544871"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fullName": "{{$json.fullName}}",
+            "graduation_year": "{{$json.graduation_year}}",
+            "degree": "{{$json.degree}}",
+            "completed_hours ": "{{$json.completed_hours}}",
+            "total_hours ": "{{$json.total_hours}}",
+            "gpa ": "{{$json.gpa}}",
+            "preference ": "{{$json.preference}}",
+            "remaining_hours ": "{{$json.remaining_hours}}",
+            "risk ": "{{$json.risk}}",
+            "updated_at": "{{$json.updated_at}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullName",
+              "displayName": "fullName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "graduation_year",
+              "displayName": "graduation_year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "degree",
+              "displayName": "degree",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "completed_hours ",
+              "displayName": "completed_hours ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_hours ",
+              "displayName": "total_hours ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gpa ",
+              "displayName": "gpa ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preference ",
+              "displayName": "preference ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "remaining_hours ",
+              "displayName": "remaining_hours ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk ",
+              "displayName": "risk ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cv_link",
+              "displayName": "cv_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "career_suggestion",
+              "displayName": "career_suggestion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1520,
+        -960
+      ],
+      "id": "7ca48c47-4e11-448d-88a1-d8900cd4f349",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jT0GoxBespaK9TNA",
+          "name": "Google Sheets account 5"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "Receive Question": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Response": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript8": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet2": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook - Login": {
+      "main": [
+        [
+          {
+            "node": "Extract Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DataBase": {
+      "main": [
+        [
+          {
+            "node": "Check Login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DataBase1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read DB": {
+      "main": [
+        []
+      ]
+    },
+    "newUser": {
+      "main": [
+        [
+          {
+            "node": "DataBase1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register": {
+      "main": [
+        [
+          {
+            "node": "Set - Extract Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        []
+      ]
+    },
+    "Set - Extract Input": {
+      "main": [
+        [
+          {
+            "node": "Function - Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Function - Validate Input": {
+      "main": [
+        [
+          {
+            "node": "Set - Flatten Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DataBase2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Flatten Row": {
+      "main": [
+        [
+          {
+            "node": "DataBase2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Input": {
+      "main": [
+        [
+          {
+            "node": "DataBase",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Login": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Normalize Section": {
+      "main": [
+        [
+          {
+            "node": "student1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - AI Request1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - AI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Prepare AI prompt1": {
+      "main": [
+        [
+          {
+            "node": "Code – Validate Student Input1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - AI1": {
+      "main": [
+        [
+          {
+            "node": "Code - Merge Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Merge Response1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Validate Student Input1": {
+      "main": [
+        [
+          {
+            "node": "Code - AI Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "student1": {
+      "main": [
+        [
+          {
+            "node": "Code - Prepare AI prompt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet4": {
+      "main": [
+        []
+      ]
+    },
+    "SaveProfile": {
+      "main": [
+        [
+          {
+            "node": "Code – Normalize Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9e806599-1278-4063-a4fb-d2b33e0d7eef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "18ea9782b3790e53c105ca7619bca402b4e08114d10e6f374b6542a27b74d498"
+  },
+  "id": "CS8xGEMv7XJ30GrB",
+  "tags": []
+}

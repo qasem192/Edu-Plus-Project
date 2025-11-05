@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse - إنشاء حساب</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>.card{box-shadow:0 20px 60px rgba(0,0,0,.35)}</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
+
+  <!-- Navbar -->
+  <header id="navbar"></header>
+
+  <main class="max-w-xl mx-auto px-6 py-10">
+    <div class="rounded-3xl card overflow-hidden border border-white/10">
+      <div class="bg-gradient-to-r from-pink-600 via-fuchsia-600 to-pink-600 p-8">
+        <h1 class="text-3xl font-extrabold drop-shadow-md">إنشاء حساب</h1>
+        <p class="text-white/90 mt-2">أدخل بياناتك لإنشاء حساب جديد في EduPulse.</p>
+      </div>
+
+      <div class="px-6 pt-6 space-y-3">
+        <div id="alert" class="hidden rounded-xl border border-rose-500/40 bg-rose-600/20 text-rose-200 text-sm p-4"></div>
+        <div id="success" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-600/20 text-emerald-200 text-sm p-4"></div>
+      </div>
+
+      <form id="regForm" class="px-6 pb-8 pt-2 space-y-5" novalidate>
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="firstName">الاسم الأول</label>
+          <input id="firstName" name="firstName" type="text" required class="w-full px-4 py-3 rounded-xl bg-gray-800 text-white placeholder-gray-400 focus:ring-4 focus:ring-pink-500 outline-none transition shadow-inner" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="lastName">الاسم الأخير</label>
+          <input id="lastName" name="lastName" type="text" required class="w-full px-4 py-3 rounded-xl bg-gray-800 text-white placeholder-gray-400 focus:ring-4 focus:ring-pink-500 outline-none transition shadow-inner" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" required class="w-full px-4 py-3 rounded-xl bg-gray-800 text-white placeholder-gray-400 focus:ring-4 focus:ring-pink-500 outline-none transition shadow-inner" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="password">كلمة المرور</label>
+          <input id="password" name="password" type="password" required minlength="6" class="w-full px-4 py-3 rounded-xl bg-gray-800 text-white placeholder-gray-400 focus:ring-4 focus:ring-pink-500 outline-none transition shadow-inner" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="confirm_password">تأكيد كلمة المرور</label>
+          <input id="confirm_password" name="confirm_password" type="password" required minlength="6" class="w-full px-4 py-3 rounded-xl bg-gray-800 text-white placeholder-gray-400 focus:ring-4 focus:ring-pink-500 outline-none transition shadow-inner" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="role">الدور</label>
+          <select id="role" name="role" class="w-full px-4 py-3 rounded-xl bg-gray-800 text-white focus:ring-4 focus:ring-pink-500 outline-none transition shadow-inner">
+            <option value="user">طالب</option>
+            <option value="grad">خريج</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2" for="birthdate">تاريخ الميلاد</label>
+          <input id="birthdate" name="birthdate" type="date" required class="w-full px-4 py-3 rounded-xl bg-gray-800 text-white placeholder-gray-400 focus:ring-4 focus:ring-pink-500 outline-none transition shadow-inner" />
+        </div>
+
+        <div class="flex gap-3 items-center">
+          <button id="submitBtn" type="submit" class="flex-1 bg-pink-600 hover:bg-pink-700 transition-all duration-300 text-white font-extrabold px-6 py-3 rounded-2xl shadow-lg hover:scale-[1.02] focus:outline-none focus:ring-4 focus:ring-pink-500">إنشاء الحساب</button>
+          <button type="button" onclick="window.location.href='login.html'" class="px-5 py-3 rounded-2xl border border-white/20 text-white/90 hover:text-white hover:bg-white/10 transition">رجوع</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    /************** Navbar + Auth helpers **************/
+    function getUser(){ return localStorage.getItem('edupulse_email') || ''; }
+    function logout(){ localStorage.removeItem('edupulse_email'); location.href='login.html'; }
+
+    function navItem(href, text, active = false) {
+      return `
+        <a href="${href}"
+           class="group relative inline-flex items-center gap-2 rounded-2xl p-[2px] transition
+                  ${active ? 'bg-gradient-to-r from-pink-500 via-fuchsia-500 to-pink-500' : 'bg-white/10 hover:bg-white/20'}">
+          <span class="inline-flex items-center gap-2 rounded-[14px] px-4 py-2
+                       ${active ? 'bg-white/10 ring-1 ring-white/30 text-white' : 'bg-gray-900/40 ring-1 ring-white/10 text-white/90 group-hover:text-white'} backdrop-blur">
+            <span class="text-sm font-semibold tracking-wide">${text}</span>
+          </span>
+        </a>
+      `;
+    }
+
+    function renderNavbar(activeKey){
+      const user = getUser();
+      document.getElementById('navbar').innerHTML = `
+        <div class="sticky top-0 z-20 border-b border-white/10
+                    backdrop-blur supports-[backdrop-filter]:bg-gray-900/60">
+          <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-pink-400"
+                   fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6l-9 4.5 9 4.5 9-4.5L12 6z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5V18l9 4.5L21 18v-7.5"/>
+              </svg>
+              <span class="text-xl font-extrabold tracking-wide">EduPulse</span>
+            </div>
+
+            <nav class="flex items-center gap-2">
+              ${navItem('log.html','تسجيل الدخول',   activeKey==='login')}
+              ${navItem('reg.html',  'إنشاء حساب',     activeKey==='register')}
+              ${navItem('w.html',    'لوحة الطالب',    activeKey==='dashboard')}
+
+              ${user ? `
+                <span class="hidden sm:inline-flex text-xs bg-white/10 px-3 py-2 rounded-full ring-1 ring-white/10">${user}</span>
+                <button onclick="logout()"
+                  class="relative inline-flex items-center rounded-2xl p-[2px] bg-gradient-to-r from-rose-600 to-pink-600">
+                  <span class="rounded-[14px] px-4 py-2 bg-rose-600/20 text-white ring-1 ring-white/20 backdrop-blur text-sm font-semibold">خروج</span>
+                </button>
+              ` : ''}
+            </nav>
+          </div>
+        </div>`;
+    }
+
+    // ✅ صفحة التسجيل
+    renderNavbar('register');
+
+    /************** صفحة التسجيل **************/
+    const alertBox=document.getElementById('alert'), successBox=document.getElementById('success'), btn=document.getElementById('submitBtn');
+    const N8N_BASE="https://prostd.app.n8n.cloud";
+    const REG_URL = N8N_BASE + "/webhook-test/Register"; // بدّل إلى /webhook/Register بعد التفعيل
+
+    const showError=(m)=>{ successBox.classList.add('hidden'); alertBox.textContent=m||'حدث خطأ.'; alertBox.classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); };
+    const showSuccess=(m)=>{ alertBox.classList.add('hidden'); successBox.textContent=m||'تم.'; successBox.classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); };
+
+    async function postJSON(url,data){
+      const res = await fetch(url,{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+      const text = await res.text(); let body={}; try{ body=JSON.parse(text);}catch(_){ }
+      return {status: res.status, body, raw:text};
+    }
+
+    document.getElementById('regForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      alertBox.classList.add('hidden'); successBox.classList.add('hidden');
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName  = document.getElementById('lastName').value.trim();
+      const email     = document.getElementById('email').value.trim().toLowerCase();
+      const password  = document.getElementById('password').value;
+      const confirm   = document.getElementById('confirm_password').value;
+      const role      = document.getElementById('role').value;
+      const birthdate = document.getElementById('birthdate').value;
+
+      if(!firstName||!lastName||!email||!password||!confirm||!role||!birthdate) return showError('جميع الحقول مطلوبة.');
+      if(password.length<6) return showError('كلمة المرور يجب أن تكون 6 حروف على الأقل.');
+      if(password!==confirm) return showError('كلمة المرور وتأكيدها غير متطابقين.');
+
+      btn.disabled=true; const old=btn.textContent; btn.textContent='جاري الإنشاء...';
+
+      try{
+        const payload={firstName,lastName,email,password,role,birthdate};
+        const { status, body } = await postJSON(REG_URL, payload);
+
+        if (body && body.ok){
+          showSuccess(body.message || 'تم إنشاء الحساب بنجاح.');
+          // ✅ اعتبر المستخدم مسجّل دخول مباشرة
+          localStorage.setItem('edupulse_email', email);
+          setTimeout(()=> location.href='w.html', 900);
+        } else {
+          showError((body && (body.message||body.error)) || `فشل (${status})`);
+        }
+      }catch(err){
+        showError('فشل الاتصال بالخادم. تأكد من أن الـ Workflow على Execute/Active وأن عقدة Respond تُرجع JSON.');
+      }finally{
+        btn.disabled=false; btn.textContent=old;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse - لوحة الطالب</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{height:100%}
+    body{overflow-x:hidden}
+    [dir="rtl"]{direction:rtl}
+    .gradient-bg{background:linear-gradient(135deg,#5b21b6 0%, #db2777 100%)}
+    .strength-card{border-right:4px solid #10B981}
+    .weakness-card{border-right:4px solid #EF4444}
+    .chat-shadow{box-shadow:0 10px 35px rgba(0,0,0,.15)}
+    .glass{background:linear-gradient(to bottom right, rgba(255,255,255,.1), rgba(255,255,255,.05)); backdrop-filter: blur(8px)}
+  </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+  <!-- Navbar -->
+  <header id="navbar"></header>
+
+  <!-- حماية الصفحة + Navbar موحّد -->
+  <script>
+    // ====== Helpers ======
+    function getUser(){ return localStorage.getItem('edupulse_email') || ''; }
+
+    // ✅ تسجيل الخروج + تحويل مباشر إلى log.html (بدون رجوع بزر back)
+    function logout(){
+      try { localStorage.removeItem('edupulse_email'); } catch(_) {}
+      window.location.replace('log.html');
+    }
+
+    // للحماية: اسمح بالدخول فقط إذا في مستخدم (استخدم replace لمنع الرجوع)
+    const isDev = new URLSearchParams(location.search).has('dev'); // w.html?dev=1 للتجربة بدون لوجن
+    if (!getUser() && !isDev) {
+      window.location.replace('log.html'); // ✅ منع الرجوع
+    }
+
+    // ====== Navbar ======
+    function renderNavbar(active){
+      const user = getUser();
+      // ✅ لو المستخدم مش مسجّل دخول: "لوحة الطالب" تروح على log.html
+      const dashHref = user ? 'w.html' : 'log.html';
+
+      const link = (href, text, isActive)=>(`
+        <a href="${href}" class="rounded-xl ${isActive?'bg-white/20':'bg-white/10 hover:bg-white/20'} text-white text-sm px-4 py-2 transition">${text}</a>
+      `);
+
+      document.getElementById('navbar').innerHTML = `
+        <nav class="gradient-bg text-white shadow-lg sticky top-0 z-40">
+          <div class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-feather="book-open" class="w-6 h-6"></i>
+              <span class="text-xl font-bold">EduPulse</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${link('log.html','تسجيل الدخول', active==='login')}
+              ${link('reg.html','إنشاء حساب', active==='register')}
+              ${link(dashHref,'لوحة الطالب', active==='dashboard')}
+              ${user ? `<span class="text-xs bg-white/10 px-3 py-2 rounded-full">${user}</span>
+                        <button class="rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm px-4 py-2 transition" onclick="logout()">خروج</button>` : ''}
+            </div>
+          </div>
+        </nav>`;
+      if (window.feather) window.feather.replace();
+    }
+    renderNavbar('dashboard');
+  </script>
+
+  <main class="mx-auto max-w-7xl px-4 py-8 space-y-8">
+    <!-- ملف الطالب -->
+    <section id="profile" class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="gradient-bg p-6 text-white">
+        <h1 class="text-2xl font-bold flex items-center gap-2"><i data-feather="user"></i> 🧑‍🎓 ملف الطالب</h1>
+        <p class="mt-1 text-white/90">هذه البيانات تُجلب من خادم EduPulse.</p>
+      </div>
+
+      <div class="p-6 grid md:grid-cols-3 gap-6">
+        <div class="bg-gray-50 p-4 rounded-lg border">
+          <h2 class="text-lg font-semibold mb-4 flex items-center gap-2"><i data-feather="info"></i> معلومات أساسية</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm text-gray-700">الاسم الكامل</label>
+              <input id="inpFullName" required type="text" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500" />
+            </div>
+            <div>
+              <label class="block text-sm text-gray-700">الرقم الجامعي</label>
+              <input id="inpStudentNumber" required type="text" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500" />
+            </div>
+            <div>
+              <label class="block text-sm text-gray-700">التخصص</label>
+              <input id="inpMajor" required type="text" placeholder="مثال: علوم الحاسوب" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-lg border">
+          <h2 class="text-lg font-semibold mb-4 flex items-center gap-2"><i data-feather="book"></i> معلومات أكاديمية</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block textsm text-gray-700">المعدل التراكمي</label>
+              <div class="flex items-center gap-2">
+                <input id="inpGpa" type="number" min="0" max="4" step="0.01" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500" />
+                <span id="gpaBadge" class="hidden text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">—</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm text-gray-700">الساعات المنجزة</label>
+              <input id="inpHoursDone" type="number" min="0" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500" />
+            </div>
+            <div>
+              <label class="block text-sm text-gray-700">الساعات المتبقية</label>
+              <input id="inpHoursLeft" type="number" min="0" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500" />
+            </div>
+            <div class="mt-3">
+              <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                <div id="hoursProgress" class="h-2 bg-fuchsia-500" style="width:0%"></div>
+              </div>
+              <p id="hoursText" class="mt-1 text-xs text-gray-600">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 p-4 rounded-lg border">
+          <h2 class="text-lg font-semibold mb-4 flex items-center gap-2"><i data-feather="sliders"></i> التفضيلات</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm text-gray-700">تفضيل الوقت</label>
+              <select id="inpPrefTime" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500">
+                <option value="">بدون</option><option>صباحي</option><option>مسائي</option><option>مرن</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm text-gray-700">نوع المواد</label>
+              <select id="inpPrefType" class="mt-1 block w-full rounded-md border-gray-300 focus:border-fuchsia-500 focus:ring-fuchsia-500">
+                <option value="">بدون</option><option>نظرية</option><option>عملية</option><option>مختلط</option>
+              </select>
+            </div>
+            <button class="w-full bg-fuchsia-600 text-white py-2 px-4 rounded-md hover:bg-fuchsia-700 transition flex items-center justify-center gap-2" id="saveProfile">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"/></svg>
+              حفظ التعديلات
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analytics -->
+    <section id="analytics" class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="gradient-bg p-6 text-white">
+        <div class="flex justify-between items-center flex-wrap gap-3">
+          <h2 class="text-xl font-bold flex items-center gap-2"><i data-feather="bar-chart-2"></i> تحليل الأداء</h2>
+          <div class="flex items-center gap-2">
+            <button id="analyzeBtn" class="bg-white text-fuchsia-700 py-2 px-4 rounded-md hover:bg-gray-100 transition flex items-center gap-2">
+              <i data-feather="activity"></i> 📊 حلّل مستواي
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="strength-card bg-green-50 p-4 rounded-lg">
+            <h3 class="font-semibold text-green-800 flex items-center gap-2"><i data-feather="thumbs-up"></i> نقاط قوة</h3>
+            <ul class="mt-3 space-y-2 text-green-700" id="strengthList"></ul>
+          </div>
+          <div class="weakness-card bg-red-50 p-4 rounded-lg">
+            <h3 class="font-semibold text-red-800 flex items-center gap-2"><i data-feather="alert-circle"></i> نقاط ضعف</h3>
+            <ul class="mt-3 space-y-2 text-red-700" id="weakList"></ul>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <h3 class="font-semibold mb-4">أداء كل مادة</h3>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="border rounded-lg p-4">
+              <div class="flex items-start justify-between">
+                <div><h4 class="font-medium">هياكل بيانات</h4><p id="dsText" class="text-sm text-gray-600">—</p></div>
+                <div class="w-16 h-16"><canvas id="dsChart"></canvas></div>
+              </div>
+            </div>
+            <div class="border rounded-lg p-4">
+              <div class="flex items-start justify-between">
+                <div><h4 class="font-medium">الخوارزميات</h4><p id="algoText" class="text-sm text-gray-600">—</p></div>
+                <div class="w-16 h-16"><canvas id="algoChart"></canvas></div>
+              </div>
+            </div>
+            <div class="border rounded-lg p-4">
+              <div class="flex items-start justify-between">
+                <div><h4 class="font-medium">قواعد البيانات</h4><p id="dbText" class="text-sm text-gray-600">—</p></div>
+                <div class="w-16 h-16"><canvas id="dbChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ✅ شات بوت (متصل بـ n8n) -->
+  <div id="chatbot" class="fixed bottom-6 right-6 z-50">
+    <button id="chatToggle" class="bg-fuchsia-600 text-white p-4 rounded-full shadow-lg hover:bg-fuchsia-700 transition" aria-label="فتح الشات">💬</button>
+    <div id="chatWindow" class="hidden fixed bottom-20 right-6 w-80 bg-white rounded-2xl shadow-2xl overflow-hidden chat-shadow" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+      <div class="gradient-bg text-white px-4 py-3 flex justify-between items-center">
+        <h3 id="chatTitle" class="font-semibold text-sm flex items-center gap-2"><i data-feather="message-circle"></i> مساعد EduPulse</h3>
+        <button id="closeChat" class="text-white/80 hover:text-white" aria-label="إغلاق الشات"><i data-feather="x"></i></button>
+      </div>
+      <div id="chatBody" class="h-64 overflow-y-auto p-3 space-y-2 bg-gray-50" aria-live="polite">
+        <div class="text-xs text-gray-500 text-center">مرحبًا 👋 أنا مساعد EduPulse، اسألني عن الجامعة أو المواد!</div>
+      </div>
+      <div class="p-3 border-t bg-white flex gap-2">
+        <input id="chatInput" type="text" placeholder="اكتب سؤالك..." class="flex-grow border rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-fuchsia-500" />
+        <button id="sendChat" class="bg-fuchsia-600 text-white px-3 py-2 rounded-full hover:bg-fuchsia-700 transition" aria-label="إرسال">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- منطق الصفحة + تكامل n8n -->
+  <script>
+    // فعّل أيقونات Feather خارج الـ Navbar أيضًا
+    window.addEventListener('load', ()=> { if (window.feather) window.feather.replace(); });
+
+    // Endpoints
+    const N8N_ASK_URL  = 'https://prostd.app.n8n.cloud/webhook-test/ask-bot';
+    const N8N_SAVE_URL = 'https://prostd.app.n8n.cloud/webhook-test/saveProfile';
+    const currentUser = getUser();
+
+    const $ = (id)=>document.getElementById(id);
+    const toast = (msg, ok=true)=>{
+      const div=document.createElement('div');
+      div.className=`fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-sm shadow ${ok?'bg-emerald-600 text-white':'bg-rose-600 text-white'}`;
+      div.textContent=msg;
+      document.body.appendChild(div);
+      setTimeout(()=>div.remove(),1800);
+    };
+
+    async function callN8NTo(url, payload){
+      const res = await fetch(url,{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ ...payload, user:{ email: currentUser } })
+      });
+      const raw = await res.text(); let parsed; try{ parsed=JSON.parse(raw);}catch{ parsed=raw; }
+      if (typeof parsed === 'string') return { ok: res.ok, reply: parsed };
+      const ok = (parsed?.ok !== false) && res.ok;
+      const reply = parsed?.reply ?? parsed?.message ?? parsed?.text ?? parsed?.output ?? parsed?.body ?? '';
+      if (!ok) throw new Error(parsed?.message || 'n8n error');
+      return { ok, reply, ...parsed };
+    }
+    const callAsk  = (payload)=> callN8NTo(N8N_ASK_URL,  payload);
+    const callSave = (payload)=> callN8NTo(N8N_SAVE_URL, payload);
+
+    // UI helpers
+    function updateHoursProgress(){
+      const done = Number(($('inpHoursDone')?.value || 0));
+      const left = Number(($('inpHoursLeft')?.value || 0));
+      const total = Math.max(done + left, 1);
+      const pct = Math.min(Math.max((done / total) * 100, 0), 100);
+      $('hoursProgress').style.width = `${pct.toFixed(0)}%`;
+      $('hoursText').textContent = `إنجاز ${done} من ${total} ساعة (${pct.toFixed(0)}%)`;
+    }
+    const charts = {};
+    function setCourse(key, val){
+      const ctx = document.getElementById(`${key}Chart`)?.getContext('2d'); if (!ctx) return;
+      const score = Math.max(0, Math.min(100, Number(val) || 0));
+      const rest = 100 - score;
+      if (charts[key]) charts[key].destroy();
+      charts[key] = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: ['إنجاز','باقي'], datasets: [{ data: [score, rest] }] },
+        options: { cutout: '70%', plugins: { legend: { display:false }, tooltip:{ enabled:true } }, responsive:true, maintainAspectRatio:false }
+      });
+      const t = document.getElementById(`${key}Text`); if (t) t.textContent = `التقييم: ${score}%`;
+    }
+    function fillList(id, items){
+      const ul = $(id); ul.innerHTML='';
+      (items||[]).forEach(t=>{ const li=document.createElement('li'); li.className='bg-white rounded px-3 py-2 shadow text-sm'; li.textContent=t; ul.appendChild(li); });
+    }
+
+    // تحليل محلي
+    function classifyLevel(gpa) {
+      if (gpa >= 3.5) return {label:'ممتاز', tips:['مشاريع متقدمة','مواد اختيارية صعبة','التدريس لزملائك']};
+      if (gpa >= 3.0) return {label:'جيد جدًا', tips:['أسئلة أعوام سابقة','ملخصات بعد كل محاضرة','علاج نقطة ضعف أسبوعيًا']};
+      if (gpa >= 2.5) return {label:'جيد', tips:['بومودورو 25د','ابدأ بالأساسيات ثم المتقدمة','مراجعات أسبوعية']};
+      if (gpa >= 2.0) return {label:'مقبول', tips:['3–5 جلسات أسبوعيًا','عالج مادة واحدة أولًا','فيديوهات قصيرة + تمارين']};
+      return {label:'منخفض', tips:['خطة إسعافية مع المرشد','أساسيات + تمارين يومية','مجموعة دراسة صغيرة']};
+    }
+    function updateLevelBadge(gpa){
+      const badge = $('gpaBadge');
+      const lvl = classifyLevel(Number(gpa||0));
+      const cls = { 'ممتاز':'bg-emerald-100 text-emerald-700','جيد جدًا':'bg-green-100 text-green-700','جيد':'bg-blue-100 text-blue-700','مقبول':'bg-amber-100 text-amber-700','منخفض':'bg-rose-100 text-rose-700' }[lvl.label];
+      badge.className = `text-xs px-2 py-1 rounded-full ${cls}`; badge.textContent=lvl.label; badge.classList.remove('hidden');
+    }
+    function buildAdvice({ gpa, hoursLeft, prefType }){
+      const lvl = classifyLevel(gpa);
+      const strengths=[], weaknesses=[];
+      if (gpa >= 3.0) strengths.push('انضباط جيّد واستيعاب للمحتوى.');
+      if (gpa >= 3.5) strengths.push('قدرة عالية على التعلم الذاتي.');
+      if (gpa < 3.0) weaknesses.push('تذبذب في التحضير المسبق للمحاضرات.');
+      if (gpa < 2.5) weaknesses.push('أساسيات غير مُحكمة في بعض المواد.');
+      if (hoursLeft > 40) weaknesses.push('ساعات متبقية كثيرة – يلزم جدول دراسة مُحكم.');
+      else if (hoursLeft > 20) strengths.push('الساعات المتبقية ضمن نطاق يمكن السيطرة عليه.');
+      if ((prefType || '').includes('عملية')) strengths.push('تميل للتطبيق العملي – استثمر ذلك في مشاريع صغيرة.');
+      if ((prefType || '').includes('نظرية')) weaknesses.push('تميل للنظرية – أضف تمارين عملية لتعميق الفهم.');
+      if ((prefType || '').includes('مختلط')) strengths.push('توازن جيد بين النظرية والتطبيق.');
+      return { level: lvl.label, strengths, weaknesses, recommendations: lvl.tips };
+    }
+
+    // تحميل الملف من n8n
+    async function loadProfile(){
+      try{
+        const u = await callSave({ action: 'me' });
+        $('inpFullName').value      = u.fullName || '';
+        $('inpStudentNumber').value = u.studentNumber || '';
+        $('inpMajor').value         = u.major || '';
+        $('inpGpa').value           = (u.gpa ?? '');
+        $('inpHoursDone').value     = (u.hoursDone ?? 0);
+        $('inpHoursLeft').value     = (u.hoursLeft ?? 0);
+        $('inpPrefTime').value      = u.prefTime || '';
+        $('inpPrefType').value      = u.prefType || '';
+        updateLevelBadge(u.gpa); updateHoursProgress();
+      }catch(e){ toast('', false); }
+    }
+
+    // حفظ الملف
+    async function handleSaveProfile(e){
+      e?.preventDefault();
+      const fullName = $('inpFullName').value.trim();
+      const studentNumber = $('inpStudentNumber').value.trim();
+      const major = $('inpMajor').value.trim();
+      const gpa = Number($('inpGpa').value || 0);
+      const hoursDone = Number($('inpHoursDone').value || 0);
+      const hoursLeft = Number($('inpHoursLeft').value || 0);
+      const prefTime = $('inpPrefTime').value || null;
+      const prefType = $('inpPrefType').value || null;
+
+      if(!fullName || !studentNumber || !major) return toast('❌ رجاءً أدخل الاسم الكامل، الرقم الجامعي، والتخصص.', false);
+      if(isNaN(gpa) || gpa<0 || gpa>4) return toast('❌ المعدل يجب أن يكون بين 0 و 4.', false);
+      if(hoursDone<0 || hoursLeft<0) return toast('❌ الساعات لا يجوز أن تكون سالبة.', false);
+
+      const btn = $('saveProfile'); btn.disabled=true; btn.classList.add('opacity-70','cursor-not-allowed');
+      try{
+        const data = await callSave({ action:'profile.save', fullName, studentNumber, major, gpa, hoursDone, hoursLeft, prefTime, prefType });
+        if (data.ok === false) throw new Error(data.reply || 'error');
+        toast('تم حفظ التعديلات ✅'); updateLevelBadge(gpa); updateHoursProgress();
+      }catch(err){ toast('تعذر الحفظ. تحقق من الخادم.', false); }
+      finally{ btn.disabled=false; btn.classList.remove('opacity-70','cursor-not-allowed'); }
+    }
+    $('saveProfile').addEventListener('click', handleSaveProfile);
+
+    // تحريك الواجهة
+    $('inpGpa').addEventListener('input', ()=> updateLevelBadge($('inpGpa').value));
+    $('inpHoursDone').addEventListener('input', updateHoursProgress);
+    $('inpHoursLeft').addEventListener('input', updateHoursProgress);
+
+    // زر التحليل
+    $('analyzeBtn').addEventListener('click', ()=>{
+      const gpa       = Number($('inpGpa')?.value || 0);
+      const hoursLeft = Number($('inpHoursLeft')?.value || 0);
+      const prefType  = ($('inpPrefType')?.value || '');
+      if (isNaN(gpa) || gpa<0 || gpa>4) return toast('❌ قيمة المعدل يجب أن تكون بين 0 و 4.', false);
+
+      const { level, strengths, weaknesses, recommendations } = buildAdvice({ gpa, hoursLeft, prefType });
+      fillList('strengthList', strengths.length?strengths:['—']);
+      fillList('weakList', weaknesses.length?weaknesses:['—']);
+
+      // رسوم بيانية بسيطة
+      setCourse('ds',   Math.max(50, Math.min(95, Math.round(gpa/4*100))));
+      setCourse('algo', Math.max(45, Math.min(90, Math.round((gpa/4*100)-3))));
+      setCourse('db',   Math.max(40, Math.min(88, Math.round((gpa/4*100)-6))));
+
+      toast(`مستواك: ${level} ✅`);
+      alert('نصائح:\n- ' + recommendations.join('\n- '));
+    });
+
+    // ✅ تفعيل الشات بوت (يعيد استخدام callAsk)
+    (function initChatbot(){
+      const chatWindow = $('chatWindow');
+      const chatToggle = $('chatToggle');
+      const closeChat  = $('closeChat');
+      const chatBody   = $('chatBody');
+      const chatInput  = $('chatInput');
+      const sendChat   = $('sendChat');
+
+      // Feather icons للعنصرين داخل الشات
+      if (window.feather) window.feather.replace();
+
+      chatToggle?.addEventListener('click', ()=>{
+        chatWindow.classList.toggle('hidden');
+        if (!chatWindow.classList.contains('hidden')) chatInput?.focus();
+      });
+      closeChat?.addEventListener('click', ()=> chatWindow.classList.add('hidden'));
+
+      const CHAT_KEY = 'edupulse_chat';
+      function scrollBottom(){ chatBody.scrollTop = chatBody.scrollHeight; }
+      function saveMsg(role, text){
+        try{
+          const arr = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]');
+          arr.push({role, text});
+          if (arr.length > 100) arr.shift();
+          localStorage.setItem(CHAT_KEY, JSON.stringify(arr));
+        }catch(_){}
+      }
+      function appendMsg(role, text, persist=true){
+        const wrap = document.createElement('div');
+        const isUser = role === 'user';
+        wrap.className = `flex ${isUser ? 'justify-start' : 'justify-end'}`;
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[80%] text-sm px-3 py-2 rounded-2xl shadow ${isUser ? 'bg-gray-200 text-gray-800 rounded-bl-sm' : 'bg-fuchsia-600 text-white rounded-br-sm'}`;
+        bubble.dir = 'auto';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        chatBody.appendChild(wrap);
+        if (persist) saveMsg(role, text);
+        scrollBottom();
+      }
+      // استرجاع محادثة سابقة
+      try {
+        const arr = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]');
+        arr.forEach(m => appendMsg(m.role, m.text, false));
+      } catch(_) {}
+
+      let sending = false;
+      async function sendMessage(){
+        if (sending) return;
+        const text = (chatInput.value || '').trim();
+        if (!text) return;
+        appendMsg('user', text);
+        chatInput.value = '';
+        sending = true; sendChat.disabled = true;
+
+        // مؤشر كتابة
+        const typingWrap = document.createElement('div');
+        typingWrap.className = 'flex justify-end';
+        const typing = document.createElement('div');
+        typing.className = 'max-w-[80%] text-sm px-3 py-2 rounded-2xl shadow bg-fuchsia-100 text-fuchsia-700';
+        typing.textContent = '...يكتب';
+        typingWrap.appendChild(typing);
+        chatBody.appendChild(typingWrap);
+        scrollBottom();
+
+        try {
+          const data = await callAsk({ action: 'chat', message: text });
+          const reply = (data?.reply && String(data.reply).trim()) || 'لم تصل إجابة من الخادم.';
+          chatBody.removeChild(typingWrap);
+          appendMsg('assistant', reply);
+        } catch(e) {
+          chatBody.removeChild(typingWrap);
+          appendMsg('assistant', 'تعذّر الاتصال بالخادم. تأكد أن الـ Workflow مفعّل وأن CORS مضبوط.', true);
+        } finally {
+          sending = false; sendChat.disabled = false; chatInput.focus();
+        }
+      }
+
+      sendChat?.addEventListener('click', sendMessage);
+      chatInput?.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+    })();
+
+    // تحميل أولي
+    loadProfile();
+  </script>
+</body>
+</html>
